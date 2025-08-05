@@ -20,4 +20,8 @@ public class Main {
     public static void Call() {
         System.out.println("Hello world!");
     }
+
+    public static void CallReflection() {
+
+    }
 }
