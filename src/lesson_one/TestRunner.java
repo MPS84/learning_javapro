@@ -8,31 +8,38 @@ public class TestRunner {
     public static void main(String[] args) throws Exception {
         System.out.println("Test run");
         Box box = new Box();
-        runTest(box.getClass(), box);
+        runTest(box.getClass());
     }
 
-    public static void runTest(Class c, Object instance ) throws Exception {
-        //Параметр instance - для вызова нестатических методов необходимо передавать экземпляр объекта
+    public static void runTest(Class c) throws Exception {
 
-        Map<Annotation, Method> annotationBeforeSuiteMap = new HashMap<Annotation, Method>();
-        Map<Annotation, Method> annotationAfterSuiteMap = new HashMap<Annotation, Method>();
+        Method methodBeforeSuite = null;
+        Method methodAfterSuite = null;
+        Boolean isFindBeforeSuite = false;
+        Boolean isFindAfterSuite = false;
+
+        for (Method m : c.getMethods()) {
+            if (m.isAnnotationPresent(BeforeSuite.class)) {
+                if (isFindBeforeSuite)
+                {
+                    throw new Exception("Аннотации BeforeSuite больше одной");
+                }
+                methodBeforeSuite = m;
+                isFindBeforeSuite = true;
+            }
+            if (m.isAnnotationPresent(AfterSuite.class)) {
+                if (isFindAfterSuite)
+                {
+                    throw new Exception("Аннотации AfterSuite больше одной");
+                }
+                methodAfterSuite = m;
+                isFindAfterSuite = true;
+            }
+        }
+
         Map<Annotation, Method> annotationTestSuiteMap = new HashMap<Annotation, Method>();
 
         for(Method method: c.getDeclaredMethods()) {
-            Annotation annotationAfterSuite = method.getAnnotation(AfterSuite.class);
-            if (annotationAfterSuite != null) {
-                if (!annotationAfterSuiteMap.containsKey(annotationAfterSuite)) {
-                    annotationAfterSuiteMap.put(annotationAfterSuite, method);
-                }
-            }
-
-            Annotation annotationBeforeSuite = method.getAnnotation(BeforeSuite.class);
-            if (annotationBeforeSuite != null) {
-                if (!annotationBeforeSuiteMap.containsKey(annotationBeforeSuite)) {
-                    annotationBeforeSuiteMap.put(annotationBeforeSuite, method);
-                }
-            }
-
             Annotation annotationTest = method.getAnnotation(Test.class);
             if (annotationTest != null) {
                 if (!annotationTestSuiteMap.containsKey(annotationTest)) {
@@ -41,17 +48,9 @@ public class TestRunner {
             }
         }
 
-        if (annotationBeforeSuiteMap.size() > 1) {
-            throw new Exception("Аннотации AfterSuite больше одной");
-        }
 
-        if (annotationAfterSuiteMap.size() > 1) {
-            throw new Exception("Аннотации BeforeSuite больше одной");
-        }
-
-        if (annotationBeforeSuiteMap.size() == 1) {
-            Method method = (Method) ((HashMap) annotationBeforeSuiteMap).values().toArray()[0];
-            method.invoke(null);
+        if (methodBeforeSuite != null) {
+            methodBeforeSuite.invoke(null);
         }
 
         if (annotationTestSuiteMap.size() > 1) {
@@ -64,13 +63,12 @@ public class TestRunner {
             });
 
             for (Map.Entry<Annotation, Method> entry : list) {
-                entry.getValue().invoke(instance); //Вызов нестатического метода объекта
+                entry.getValue().invoke(c.getConstructor().newInstance());
             }
         }
 
-        if (annotationAfterSuiteMap.size() == 1) {
-            Method method = (Method) ((HashMap) annotationAfterSuiteMap).values().toArray()[0];
-            method.invoke(null);
+        if (methodAfterSuite != null) {
+            methodAfterSuite.invoke(null);
         }
 
     }
