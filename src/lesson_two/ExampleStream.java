@@ -31,14 +31,6 @@ public class ExampleStream {
 
         System.out.println("----------------------");
 
-        //Альтернативная реализация с итеративным выводом
-        integerAltStream.sorted(Collections.reverseOrder())
-            .skip(2)
-            .limit(1)
-            .forEach(System.out::println);
-
-        System.out.println("----------------------");
-
         //Найдите в списке целых чисел 3-е наибольшее «уникальное» число (пример: 5 2 10 9 4 3 10 1 13 => 9, в отличие от прошлой задачи здесь разные 10 считает за одно число)
         Optional<Integer> findDistinctFirst = integerDistinctStream.distinct().sorted(Collections.reverseOrder()).skip(2).findFirst();
         findDistinctFirst.ifPresent(System.out::println);
@@ -86,10 +78,10 @@ public class ExampleStream {
         System.out.println("----------------------");
 
         //Отпечатайте в консоль строки из списка в порядке увеличения длины слова, если слова имеют одинаковую длины, то должен быть сохранен алфавитный порядок
-        String exampleWordSet2 = "ух слово1 словоово2 оченьдлинноеслово3 слово2 слово3 словоово3";
+        String exampleWordSet2 = "ух слово4 словоово6 оченьдлинноеслово5 слово2 слово3 словоово1";
         Stream<String> wordSet2 = Arrays.stream(exampleWordSet2.split(" "));
 
-        wordSet2.sorted(Comparator.comparingInt(String::length))
+        wordSet2.sorted(Comparator.comparingInt(String::length).thenComparing(String::toString)) //или x -> x
                 .forEach(System.out::println);
 
         System.out.println("----------------------");
